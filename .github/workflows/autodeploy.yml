@@ -1,0 +1,33 @@
+name: 部署 Minecraft 服务器官网
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: 检出源码
+      uses: actions/checkout@v4
+
+    - name: 配置 Node.js 版本
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22.x"
+        cache: npm
+
+    - name: 安装依赖
+      run: npm ci --no-audit --no-fund
+
+    - name: 构建静态文件
+      run: npm run build
+
+    - name: 部署到 Cloudflare Pages（海外线路）
+      uses: cloudflare/wrangler-action@v3
+      with:
+        apiToken: ${{ secrets.CF_API_TOKEN }}
+        accountId: ${{ secrets.CF_ACCOUNT_ID }}
+        command: pages deploy dist --project-name=mc-szxz --branch=main
